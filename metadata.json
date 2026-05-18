@@ -1,0 +1,8 @@
+{
+  "name": "PokéSearch - ポケモン検索アプリ",
+  "description": "名前、タイプ、特性、技などから詳細に検索できるポケモン図鑑アプリです。複数キーワードでの絞り込みも可能です。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
