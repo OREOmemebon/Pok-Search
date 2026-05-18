@@ -254,15 +254,23 @@ export default function App() {
     }
 
     // Filter by name
+    const hiraToKata = (str: string) => {
+      return str.replace(/[\u3041-\u3096]/g, (match) => {
+        const chr = match.charCodeAt(0) + 0x60;
+        return String.fromCharCode(chr);
+      });
+    };
+
     const matches = result.filter(p => {
       const jpName = (jpNamesMapping[p.id] || '').toLowerCase();
       const enName = p.name.toLowerCase();
       const searchTerms = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
       
       // Multi-word AND search (matches all terms in either JP or EN name)
-      const matchesName = searchTerms.length === 0 || searchTerms.every(term => 
-        enName.includes(term) || jpName.includes(term)
-      );
+      const matchesName = searchTerms.length === 0 || searchTerms.every(term => {
+        const kataTerm = hiraToKata(term);
+        return enName.includes(term) || jpName.includes(term) || jpName.includes(kataTerm);
+      });
       
       return matchesName;
     });
@@ -860,13 +868,25 @@ export default function App() {
             </div>
 
             {filteredPokemon.length > displayLimit && (
-              <div className="flex justify-center pb-8 pt-4">
+              <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pb-8 pt-4">
                 <button 
                   onClick={() => setDisplayLimit(prev => prev + 60)}
-                  className="px-10 py-4 bg-red-600 hover:bg-red-500 text-white rounded-full flex items-center gap-2 transition-all group shadow-[0_8px_30px_rgba(220,38,38,0.4)] active:scale-95"
+                  className="w-full sm:w-auto px-10 py-4 bg-red-600 hover:bg-red-500 text-white rounded-full flex items-center justify-center gap-2 transition-all group shadow-[0_8px_30px_rgba(220,38,38,0.4)] active:scale-95"
                 >
                   <span className="text-sm font-black uppercase tracking-widest">さらに表示する</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
+                <button 
+                  onClick={() => setDisplayLimit(filteredPokemon.length)}
+                  className={cn(
+                    "w-full sm:w-auto px-10 py-4 border-2 rounded-full flex items-center justify-center gap-2 transition-all active:scale-95",
+                    isDarkMode 
+                      ? "bg-neutral-800 border-neutral-700 text-neutral-300 hover:bg-neutral-700 hover:border-neutral-600 shadow-[0_8px_30px_rgba(0,0,0,0.3)]" 
+                      : "bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50 hover:border-neutral-300 shadow-[0_8px_20px_rgba(0,0,0,0.05)]"
+                  )}
+                >
+                  <Layers className="w-4 h-4" />
+                  <span className="text-sm font-black uppercase tracking-widest">すべて表示する</span>
                 </button>
               </div>
             )}
